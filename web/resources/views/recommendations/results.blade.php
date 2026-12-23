@@ -1,0 +1,14 @@
+<x-public-layout title="Hasil rekomendasi">
+    <div class="flex flex-wrap items-end justify-between gap-5">
+        <div><a href="{{ route('recommendations.create') }}" class="text-sm font-semibold text-coffee-700 underline underline-offset-4">← Ubah pencarian</a><p class="mt-8 text-sm font-semibold uppercase tracking-widest text-leaf-700">Hasil rekomendasi</p><h1 class="mt-3 font-display text-4xl sm:text-5xl">Pilihan untuk Anda.</h1><p class="mt-4 max-w-2xl leading-7 text-text-secondary">{{ $eligible_count }} kedai sesuai dengan lokasi dan kebutuhan yang kamu pilih.</p></div>
+    </div>
+    @if ($results === [])
+        <section class="mt-10 rounded-[20px] border border-border bg-cream-100 p-6 sm:p-8"><h2 class="font-display text-2xl">Belum ada kedai yang sesuai.</h2><p class="mt-3 max-w-2xl leading-7 text-text-secondary">Coba perluas radius, ubah budget, atau kurangi fasilitas yang dipilih. Kami hanya menampilkan kedai dengan data terverifikasi.</p></section>
+    @else
+        <div class="mt-10 grid gap-5 lg:grid-cols-2">
+            @foreach ($results as $result)
+                <article class="rounded-[20px] border border-border bg-cream-100 p-6 sm:p-8"><div class="flex items-start justify-between gap-4"><div><p class="text-sm font-semibold text-leaf-700">Rekomendasi {{ $result['rank'] }}</p><h2 class="mt-2 font-display text-3xl">{{ $result['shop']->name }}</h2></div><strong class="rounded-full bg-success-surface px-4 py-2 text-success">Pilihan cocok</strong></div><p class="mt-4 text-sm text-text-secondary">{{ $result['shop']->district->name }} · {{ number_format($result['distance_km'], 2, ',', '.') }} km dari titikmu</p><div class="mt-6 grid gap-3 sm:grid-cols-2"><div class="rounded-xl bg-cream-50 p-4"><p class="text-xs text-text-secondary">Harga acuan</p><p class="mt-1 font-semibold">Rp {{ number_format($result['values']['C1'], 0, ',', '.') }}</p></div><div class="rounded-xl bg-cream-50 p-4"><p class="text-xs text-text-secondary">Rating publik</p><p class="mt-1 font-semibold">{{ number_format($result['values']['C5'], 1, ',', '.') }}/5</p></div></div><div class="mt-6 border-t border-border pt-5"><p class="text-sm font-semibold text-coffee-950">Kenapa tempat ini cocok</p><ul class="mt-3 space-y-2 text-sm text-text-secondary">@foreach ($result['reasons'] as $reason)<li class="flex gap-2"><span class="text-success" aria-hidden="true">✓</span><span>{{ $reason }}</span></li>@endforeach</ul></div><p class="mt-5 text-xs text-text-secondary">Rating berdasarkan data publik yang tersedia.</p><a href="{{ route('coffee-shops.show', $result['shop']) }}" class="mt-5 inline-flex min-h-11 items-center rounded-xl bg-coffee-900 px-4 py-2 text-sm font-semibold text-cream-50 hover:bg-coffee-700">Lihat detail kedai</a></article>
+            @endforeach
+        </div>
+    @endif
+</x-public-layout>

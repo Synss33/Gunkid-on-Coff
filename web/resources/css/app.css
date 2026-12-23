@@ -1,0 +1,40 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../views/**/*.blade.php';
+
+@theme {
+    --font-display: 'Fraunces', Georgia, serif;
+    --font-sans: 'Plus Jakarta Sans', Inter, ui-sans-serif, system-ui, sans-serif;
+    --color-coffee-950: #2b1d16;
+    --color-coffee-900: #3a261c;
+    --color-coffee-700: #6b422a;
+    --color-coffee-500: #9a6745;
+    --color-cream-50: #fffdf8;
+    --color-cream-100: #f8f1e7;
+    --color-cream-200: #eadccb;
+    --color-leaf-700: #315c45;
+    --color-leaf-500: #5d8061;
+    --color-terracotta-600: #b85c3a;
+    --color-terracotta-100: #f8e2d8;
+    --color-border: #e4d8ca;
+    --color-text-secondary: #6d625a;
+    --color-success: #2f6b4f;
+    --color-success-surface: #e5f2e9;
+    --color-warning: #9a6518;
+    --color-warning-surface: #fff2d7;
+    --color-danger: #b53d32;
+    --color-danger-surface: #fbe7e5;
+}
+
+:root {
+    color: #2b1d16;
+    background: #fffdf8;
+    font-family: 'Plus Jakarta Sans', Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+*:focus-visible {
+    outline: 3px solid #b85c3a;
+    outline-offset: 3px;
+}

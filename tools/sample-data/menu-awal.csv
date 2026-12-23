@@ -1,0 +1,9 @@
+shop_slug,item_code,name,category,price_rp,is_price_reference,source_type,source_reference,verification_status,observed_on,notes
+sender-coffee-wonosari,EST-001,Kopi susu reguler,coffee,18000,1,admin_estimate,,pending,,"Perkiraan demo; wajib diganti berdasarkan menu aktual."
+kopi-kenangan-wonosari,EST-001,Kopi susu reguler,coffee,18000,1,admin_estimate,,pending,,"Perkiraan demo berdasarkan kisaran produk jaringan; bukan harga resmi cabang."
+roetin-coffee,EST-001,Kopi reguler,coffee,15000,1,public_article,https://kompas.com/food/read/2023/06/08/140800375/7-cafe-di-wonosari-gunung-kidul-yogyakarta-cocok-untuk-nongkrong,pending,,"Kisaran publik Rp15.000-Rp20.000; harga acuan perlu dipastikan dari menu."
+pule-coffee-eatery,EST-001,Kopi susu reguler,coffee,18000,1,admin_estimate,,pending,,"Perkiraan demo; wajib diganti berdasarkan menu aktual."
+katamata-coffee-roastery,EST-001,Kopi reguler,coffee,18000,1,admin_estimate,,pending,,"Perkiraan demo; roastery tidak otomatis berarti harga ini."
+sintas-coffee,EST-001,Kopi susu reguler,coffee,15000,1,admin_estimate,,pending,,"Perkiraan demo; wajib diganti berdasarkan menu aktual."
+aroem-gendhis-coffee,EST-001,Kopi susu reguler,coffee,18000,1,admin_estimate,,pending,,"Perkiraan demo; wajib diganti berdasarkan menu aktual."
+haes-coffee,EST-001,Kopi susu reguler,coffee,15000,1,admin_estimate,,pending,,"Perkiraan demo; wajib diganti berdasarkan menu aktual."
