@@ -16,7 +16,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             MasterDataSeeder::class,
-            CoffeeShopSeeder::class,
+            ValidatedCoffeeShopSeeder::class,
         ]);
     }
 }

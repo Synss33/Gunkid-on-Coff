@@ -6,6 +6,7 @@ use App\Models\CoffeeShop;
 use App\Models\CoffeeShopRatingSnapshot;
 use App\Models\District;
 use App\Models\MenuItem;
+use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -39,6 +40,25 @@ class PublicCoffeeShopTest extends TestCase
         $this->get(route('method'))->assertOk()->assertSee('Temukan kedai yang sesuai.');
     }
 
+    public function test_validated_survey_shops_are_public_without_fabricated_location_or_review_counts(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $shop = CoffeeShop::query()->where('slug', 'kopi-kenangan-wonosari')->firstOrFail();
+
+        $this->get(route('coffee-shops.index'))
+            ->assertOk()
+            ->assertSee('KOPI KENANGAN')
+            ->assertSee('Peta lokasi belum tersedia karena koordinat kedai tervalidasi belum tercatat.')
+            ->assertDontSee('0 ulasan');
+
+        $this->get(route('coffee-shops.show', $shop))
+            ->assertOk()
+            ->assertSee('Americano')
+            ->assertSee('Rp17.000')
+            ->assertDontSee('0 ulasan')
+            ->assertSee('Peta belum tersedia karena koordinat lokasi belum tercatat.');
+    }
+
     public function test_archived_shop_is_not_public(): void
     {
         $shop = CoffeeShop::factory()->create(['status' => 'archived']);
@@ -50,10 +70,27 @@ class PublicCoffeeShopTest extends TestCase
     {
         $draft = CoffeeShop::factory()->create(['status' => 'draft', 'verification_status' => 'verified']);
         $unverified = CoffeeShop::factory()->create(['status' => 'active', 'verification_status' => 'pending']);
+        $rejected = CoffeeShop::factory()->create(['status' => 'active', 'verification_status' => 'rejected']);
 
-        $this->get(route('coffee-shops.index'))->assertOk()->assertDontSee($draft->name)->assertDontSee($unverified->name);
+        $this->get(route('coffee-shops.index'))
+            ->assertOk()
+            ->assertDontSee($draft->name)
+            ->assertDontSee($unverified->name)
+            ->assertDontSee($rejected->name);
         $this->get(route('coffee-shops.show', $draft))->assertNotFound();
         $this->get(route('coffee-shops.show', $unverified))->assertNotFound();
+        $this->get(route('coffee-shops.show', $rejected))->assertNotFound();
+    }
+
+    public function test_published_scope_only_returns_active_and_verified_shops(): void
+    {
+        $published = CoffeeShop::factory()->create(['status' => 'active', 'verification_status' => 'verified']);
+        CoffeeShop::factory()->create(['status' => 'active', 'verification_status' => 'pending']);
+        CoffeeShop::factory()->create(['status' => 'active', 'verification_status' => 'rejected']);
+        CoffeeShop::factory()->create(['status' => 'draft', 'verification_status' => 'verified']);
+        CoffeeShop::factory()->create(['status' => 'archived', 'verification_status' => 'verified']);
+
+        $this->assertSame([$published->id], CoffeeShop::query()->published()->pluck('id')->all());
     }
 
     public function test_public_shop_displays_current_rating_and_review_count(): void
@@ -84,7 +121,7 @@ class PublicCoffeeShopTest extends TestCase
             ->assertOk()
             ->assertSee('Menu rekomendasi')
             ->assertSee('Kopi pilihan kedai')
-            ->assertSee('Cek di kedai')
+            ->assertSee('Rp15.000')
             ->assertDontSee('Informasi publik');
     }
 }

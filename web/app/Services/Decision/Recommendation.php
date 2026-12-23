@@ -16,8 +16,7 @@ class Recommendation
         $weights = $this->roc->weights($priority);
         $shops = CoffeeShop::query()
             ->with(['district', 'menuItems' => fn ($query) => $query->where('is_price_reference', true)->where('verification_status', 'verified'), 'facilities', 'currentObservation.alternativeScores.criterion', 'ratingSnapshots' => fn ($query) => $query->where('is_current', true)->orderByRaw("CASE provider WHEN 'google_places' THEN 0 WHEN 'survey' THEN 1 ELSE 2 END")->latest('captured_at')->latest('id')])
-            ->where('status', 'active')
-            ->where('verification_status', 'verified')
+            ->published()
             ->whereNotNull('latitude')
             ->whereNotNull('longitude')
             ->get();

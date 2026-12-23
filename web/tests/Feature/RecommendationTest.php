@@ -8,7 +8,6 @@ use App\Models\Criterion;
 use App\Models\District;
 use App\Models\MenuItem;
 use App\Models\Observation;
-use Database\Seeders\CoffeeShopSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
@@ -78,10 +77,9 @@ class RecommendationTest extends TestCase
         ])->assertRedirect(route('recommendations.create'))->assertSessionHasErrors('priority');
     }
 
-    public function test_seeded_coffee_shops_produce_recommendation_candidates(): void
+    public function test_survey_shops_without_coordinates_or_c3_c4_are_not_recommendation_candidates(): void
     {
         $this->seed();
-        $this->seed(CoffeeShopSeeder::class);
 
         $this->post(route('recommendations.store'), [
             'latitude' => -7.967,
@@ -89,8 +87,8 @@ class RecommendationTest extends TestCase
             'radius' => 20,
             'priority' => ['C1', 'C2', 'C3', 'C4', 'C5'],
         ])->assertOk()
-            ->assertSee('Roetin Coffee')
-            ->assertSee('KEDAI KOPI 69 WONOSARI')
+            ->assertSee('Belum ada kedai yang sesuai.')
+            ->assertDontSee('KEDAI KOPI 69 WONOSARI')
             ->assertDontSee('Data demo')
             ->assertDontSee('presentasi');
     }

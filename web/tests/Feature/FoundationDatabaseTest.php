@@ -45,10 +45,16 @@ class FoundationDatabaseTest extends TestCase
         $this->assertDatabaseHas('criteria', ['code' => 'C1', 'type' => 'cost']);
         $this->assertSame(4, DB::table('criteria')->where('type', 'benefit')->count());
         $this->assertDatabaseHas('reference_points', ['verification_status' => 'pending', 'is_current' => false]);
-        $this->assertDatabaseCount('coffee_shops', 10);
-        $this->assertDatabaseCount('alternative_scores', 20);
-        $this->assertDatabaseCount('menu_items', 53);
+        $this->assertDatabaseCount('coffee_shops', 12);
+        $this->assertDatabaseCount('alternative_scores', 0);
+        $this->assertDatabaseCount('menu_items', 12);
         $this->assertDatabaseHas('coffee_shops', ['slug' => 'roetin-coffee', 'name' => 'Roetin Coffee']);
+        $this->assertDatabaseHas('coffee_shops', ['slug' => 'nvcoffe-wonosari', 'name' => 'NV.COFFEE']);
+        $this->assertDatabaseHas('coffee_shops', ['slug' => 'kopi-kenangan-wonosari', 'name' => 'KOPI KENANGAN']);
+        $this->assertDatabaseMissing('coffee_shops', ['slug' => 'kedai-kopi-69-wonosari']);
+        $this->assertDatabaseCount('coffee_shop_photos', 2);
+        $this->assertSame(12, DB::table('coffee_shop_rating_snapshots')->where('is_current', true)->count());
+        $this->assertSame(12, CoffeeShop::query()->published()->count());
         $this->assertDatabaseCount('users', 0);
     }
 

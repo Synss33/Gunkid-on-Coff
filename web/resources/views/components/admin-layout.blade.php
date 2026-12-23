@@ -20,6 +20,7 @@
                     <nav aria-label="Navigasi admin" class="flex flex-wrap items-center gap-3 sm:gap-5">
                         <a href="{{ route('admin.dashboard') }}" class="text-sm font-semibold text-coffee-700 underline underline-offset-4">Dashboard</a>
                         <a href="{{ route('admin.coffee-shops.index') }}" class="text-sm font-semibold text-coffee-700 underline underline-offset-4">Kedai</a>
+                        <a href="{{ route('admin.reviews.index') }}" class="text-sm font-semibold text-coffee-700 underline underline-offset-4">Ulasan</a>
                         <span class="max-w-48 break-words text-sm text-text-secondary">{{ auth()->user()->name }}</span>
                         <form method="POST" action="{{ route('admin.logout') }}">
                             @csrf

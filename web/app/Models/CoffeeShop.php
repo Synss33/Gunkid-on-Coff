@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Database\Factories\CoffeeShopFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -21,6 +22,19 @@ class CoffeeShop extends Model
     protected function casts(): array
     {
         return ['latitude' => 'decimal:7', 'longitude' => 'decimal:7', 'google_synced_at' => 'datetime', 'verified_on' => 'date', 'seat_count' => 'integer', 'is_demo' => 'boolean'];
+    }
+
+    /**
+     * @param  Builder<CoffeeShop>  $query
+     */
+    public function scopePublished(Builder $query): void
+    {
+        $query->where('status', 'active')->where('verification_status', 'verified');
+    }
+
+    public function isPublished(): bool
+    {
+        return $this->status === 'active' && $this->verification_status === 'verified';
     }
 
     public function district(): BelongsTo
@@ -64,6 +78,11 @@ class CoffeeShop extends Model
     public function ratingSnapshots(): HasMany
     {
         return $this->hasMany(CoffeeShopRatingSnapshot::class);
+    }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(CoffeeShopReview::class);
     }
 
     public function observations(): HasMany

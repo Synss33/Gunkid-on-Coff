@@ -40,7 +40,7 @@
                     <dd class="mt-1 font-semibold">
                         @if ($coffeeShop->ratingSnapshots->first())
                             {{ number_format((float) $coffeeShop->ratingSnapshots->first()->rating, 1, ',', '.') }}/5
-                            <span class="font-normal text-text-secondary">({{ number_format($coffeeShop->ratingSnapshots->first()->rating_count ?? 0, 0, ',', '.') }} ulasan)</span>
+                            @if ($coffeeShop->ratingSnapshots->first()->rating_count !== null)<span class="font-normal text-text-secondary">({{ number_format($coffeeShop->ratingSnapshots->first()->rating_count, 0, ',', '.') }} ulasan)</span>@endif
                         @else
                             Belum tersedia
                         @endif
@@ -56,7 +56,11 @@
                 </p>
             @endif
         </div>
-        <div id="shop-map" class="min-h-72 rounded-[20px] border border-border bg-cream-200" data-shop-detail-map data-latitude="{{ $coffeeShop->latitude }}" data-longitude="{{ $coffeeShop->longitude }}" data-name="{{ $coffeeShop->name }}" aria-label="Peta lokasi {{ $coffeeShop->name }}"></div>
+        @if ($coffeeShop->latitude !== null && $coffeeShop->longitude !== null)
+            <div id="shop-map" class="min-h-72 rounded-[20px] border border-border bg-cream-200" data-shop-detail-map data-latitude="{{ $coffeeShop->latitude }}" data-longitude="{{ $coffeeShop->longitude }}" data-name="{{ $coffeeShop->name }}" aria-label="Peta lokasi {{ $coffeeShop->name }}"></div>
+        @else
+            <div class="grid min-h-72 place-items-center rounded-[20px] border border-border bg-cream-100 p-6 text-center text-sm leading-6 text-text-secondary">Peta belum tersedia karena koordinat lokasi belum tercatat.</div>
+        @endif
     </div>
 
     <div class="mt-12 grid gap-8 lg:grid-cols-[1.05fr_0.95fr]">
@@ -98,8 +102,13 @@
                             <h3 class="mt-1 min-h-[3.5rem] text-lg font-semibold leading-7 text-coffee-950">{{ $item->name }}</h3>
                         </div>
                         <div class="mt-5 flex items-end justify-between gap-3 border-t border-border pt-4">
-                            <span class="text-xs text-text-secondary">Harga dapat berubah</span>
-                            <strong class="text-sm text-coffee-700">Cek di kedai</strong>
+                            @if ($item->is_price_reference)
+                                <span class="text-xs text-text-secondary">Harga dapat berubah</span>
+                                <strong class="text-sm text-coffee-700">Rp{{ number_format($item->price_rp, 0, ',', '.') }}</strong>
+                            @else
+                                <span class="text-xs text-text-secondary">Harga dapat berubah</span>
+                                <strong class="text-sm text-coffee-700">Cek di kedai</strong>
+                            @endif
                         </div>
                     </article>
                 @empty
@@ -139,4 +148,128 @@
             </div>
         </section>
     </div>
+
+    @php
+        $approvedReviews = $coffeeShop->reviews;
+        $reviewCount = $approvedReviews->count();
+        $averageRating = $reviewCount > 0 ? round((float) $approvedReviews->avg('rating'), 1) : null;
+    @endphp
+
+    <section id="ulasan" class="mt-14 scroll-mt-8" aria-labelledby="reviews-heading">
+        <div class="flex flex-wrap items-end justify-between gap-5">
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-[0.18em] text-terracotta-600">Pengalaman pengunjung</p>
+                <h2 id="reviews-heading" class="mt-2 font-display text-3xl">Kritik, saran, dan bintang</h2>
+                <p class="mt-3 max-w-2xl leading-7 text-text-secondary">Bagikan pengalamanmu tentang kedai ini. Setiap ulasan akan tampil setelah diperiksa admin.</p>
+            </div>
+            <div class="min-w-56 rounded-[20px] border border-border bg-cream-100 px-5 py-4">
+                @if ($reviewCount > 0)
+                    <p class="text-sm text-text-secondary">Rata-rata bintang pengunjung</p>
+                    <p class="mt-1 flex items-center gap-2 font-display text-3xl">
+                        <span class="text-terracotta-600" aria-hidden="true">★</span>
+                        <span>{{ number_format($averageRating, 1, ',', '.') }}/5</span>
+                    </p>
+                    <p class="mt-1 text-xs text-text-secondary">{{ $reviewCount }} ulasan ditampilkan</p>
+                @else
+                    <p class="text-sm font-semibold text-coffee-950">Belum ada ulasan</p>
+                    <p class="mt-1 text-xs text-text-secondary">Jadilah pengunjung pertama yang memberi bintang.</p>
+                @endif
+            </div>
+        </div>
+
+        @if (session('review_status'))
+            <p role="status" class="mt-6 rounded-xl bg-success-surface p-4 text-sm text-success">{{ session('review_status') }}</p>
+        @endif
+
+        <div class="mt-8 grid gap-6 lg:grid-cols-2">
+            <div class="rounded-[24px] border border-border bg-cream-100 p-6 sm:p-8">
+                <h3 class="font-display text-2xl">Tulis ulasan</h3>
+                <p class="mt-2 text-sm leading-6 text-text-secondary">Email hanya dipakai admin untuk memeriksa ulasan dan tidak ditampilkan ke publik.</p>
+
+                @if ($errors->any())
+                    <div role="alert" class="mt-5 rounded-xl bg-danger-surface p-4 text-sm text-danger">
+                        <p class="font-semibold">Periksa kembali isian Anda.</p>
+                        <ul class="mt-2 list-disc space-y-1 pl-5">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
+                <form method="POST" action="{{ route('coffee-shops.reviews.store', $coffeeShop) }}" class="mt-6 space-y-5">
+                    @csrf
+                    <div>
+                        <label for="review-name" class="mb-2 block text-sm font-semibold">Nama</label>
+                        <input id="review-name" name="name" value="{{ old('name') }}" required maxlength="100" autocomplete="name" class="min-h-12 w-full rounded-xl border border-coffee-500 bg-cream-50 px-4 py-3">
+                        @error('name')<p class="mt-2 text-sm text-danger">{{ $message }}</p>@enderror
+                    </div>
+                    <div>
+                        <label for="review-email" class="mb-2 block text-sm font-semibold">Email</label>
+                        <input id="review-email" name="email" value="{{ old('email') }}" type="email" required maxlength="255" autocomplete="email" class="min-h-12 w-full rounded-xl border border-coffee-500 bg-cream-50 px-4 py-3" aria-describedby="review-email-hint">
+                        <p id="review-email-hint" class="mt-2 text-xs text-text-secondary">Tidak ditampilkan di halaman publik.</p>
+                        @error('email')<p class="mt-2 text-sm text-danger">{{ $message }}</p>@enderror
+                    </div>
+                    <fieldset>
+                        <legend class="mb-2 block text-sm font-semibold">Bintang</legend>
+                        <div class="flex flex-wrap gap-2">
+                            @for ($star = 5; $star >= 1; $star--)
+                                <label class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-coffee-500 bg-cream-50 px-3 py-2 text-sm font-semibold has-[:checked]:border-terracotta-600 has-[:checked]:bg-terracotta-100">
+                                    <input type="radio" name="rating" value="{{ $star }}" class="size-4 accent-terracotta-600" @checked((int) old('rating') === $star) required>
+                                    <span aria-hidden="true" class="text-terracotta-600">★</span>
+                                    <span>{{ $star }}<span class="sr-only"> bintang</span></span>
+                                </label>
+                            @endfor
+                        </div>
+                        @error('rating')<p class="mt-2 text-sm text-danger">{{ $message }}</p>@enderror
+                    </fieldset>
+                    <div>
+                        <label for="review-comment" class="mb-2 block text-sm font-semibold">Komentar / kritik</label>
+                        <textarea id="review-comment" name="comment" rows="4" required maxlength="2000" placeholder="Ceritakan pengalamanmu tentang rasa, suasana, atau pelayanan." class="w-full rounded-xl border border-coffee-500 bg-cream-50 px-4 py-3">{{ old('comment') }}</textarea>
+                        @error('comment')<p class="mt-2 text-sm text-danger">{{ $message }}</p>@enderror
+                    </div>
+                    <div>
+                        <label for="review-suggestion" class="mb-2 block text-sm font-semibold">Saran <span class="font-normal text-text-secondary">(opsional)</span></label>
+                        <textarea id="review-suggestion" name="suggestion" rows="3" maxlength="2000" placeholder="Saran untuk kedai ini." class="w-full rounded-xl border border-coffee-500 bg-cream-50 px-4 py-3">{{ old('suggestion') }}</textarea>
+                        @error('suggestion')<p class="mt-2 text-sm text-danger">{{ $message }}</p>@enderror
+                    </div>
+                    <button type="submit" class="inline-flex min-h-12 items-center justify-center rounded-xl bg-coffee-900 px-5 py-3 font-semibold text-cream-50 hover:bg-coffee-700">Kirim ulasan</button>
+                </form>
+            </div>
+
+            <div class="rounded-[24px] border border-border bg-cream-100 p-6 sm:p-8">
+                <h3 class="font-display text-2xl">Ulasan pengunjung</h3>
+                <div class="mt-5 space-y-4">
+                    @forelse ($approvedReviews as $review)
+                        <article class="rounded-[20px] border border-border bg-cream-50 p-5">
+                            <div class="flex flex-wrap items-start justify-between gap-3">
+                                <div>
+                                    <p class="font-semibold text-coffee-950">{{ $review->name }}</p>
+                                    <p class="mt-1 text-xs text-text-secondary">{{ $review->created_at?->format('d/m/Y') }}</p>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <span class="inline-flex items-center gap-0.5 text-lg" aria-hidden="true">
+                                        @for ($star = 1; $star <= 5; $star++)
+                                            <span class="{{ $star <= $review->rating ? 'text-terracotta-600' : 'text-cream-200' }}">★</span>
+                                        @endfor
+                                    </span>
+                                    <span class="sr-only">{{ $review->rating }} dari 5 bintang</span>
+                                    <span class="ml-1 text-xs font-semibold text-text-secondary">{{ $review->rating }}/5</span>
+                                </div>
+                            </div>
+                            <p class="mt-3 whitespace-pre-line leading-7 text-text-secondary">{{ $review->comment }}</p>
+                            @if (filled($review->suggestion))
+                                <div class="mt-4 rounded-xl bg-cream-100 p-4">
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-leaf-700">Saran</p>
+                                    <p class="mt-1 whitespace-pre-line text-sm leading-6 text-text-secondary">{{ $review->suggestion }}</p>
+                                </div>
+                            @endif
+                        </article>
+                    @empty
+                        <p class="rounded-[20px] border border-dashed border-border bg-cream-50 p-6 text-sm leading-6 text-text-secondary">Belum ada ulasan yang ditampilkan. Ulasan baru akan muncul di sini setelah diperiksa admin.</p>
+                    @endforelse
+                </div>
+            </div>
+        </div>
+    </section>
 </x-public-layout>
